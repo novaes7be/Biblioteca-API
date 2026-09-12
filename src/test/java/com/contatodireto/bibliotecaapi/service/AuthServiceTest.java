@@ -22,11 +22,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@Service
-@Setter
-@RequiredArgsConstructor
 @ExtendWith(MockitoExtension.class)
 public class AuthServiceTest {
     @Mock
@@ -68,14 +67,36 @@ public class AuthServiceTest {
 
     
     @Test
-    public AuthResponse register(RegisterRequest request) {
-        User user = new User();
-        user.setName(request.name());
-        user.setEmail(request.email());
-        user.setPassword(request.password());
-        userService.register(user);
-        String token = jwtService.generateToken(user.getEmail());
+    public void registerAssertTokenAndVerifyUser() {
+        RegisterRequest registerRequest = new RegisterRequest("teste", "teste@email.com", "senha123");
 
-        return new AuthResponse(token);
+        User user = new User();
+        user.setName(registerRequest.name());
+        user.setEmail(registerRequest.email());
+        user.setPassword(registerRequest.password());
+
+        when(userService.register(any(User.class))).thenReturn(user);
+        when(jwtService.generateToken(user.getEmail())).thenReturn("tokenFake123");
+        AuthResponse registerReturn = authService.register(registerRequest);
+
+        assertEquals("tokenFake123", registerReturn.token());
+
+        verify(jwtService).generateToken(registerRequest.email());
+        verify(userService).register(any(User.class));
+    }
+
+    @Test
+    public void loginEmailNotFound() {
+        when(userRepository.findByEmail("doesnotExists@email.com")).thenReturn(Optional.empty());
+        LoginRequest request = new LoginRequest("doesnotExists@email.com", "senha123");
+        assertThrows(BadCredentialsException.class , () -> authService.login(request));
+    }
+
+    @Test
+    public void loginPasswordIncorrect() {
+        LoginRequest request = new LoginRequest("doesExist@email.com", "incorrect");
+        when(userRepository.findByEmail("doesExist@email.com")).thenReturn(Optional.of(userTest));
+        when(passwordEncoder.matches(request.password(), userTest.getPassword())).thenReturn(false);
+        assertThrows(BadCredentialsException.class, () -> authService.login(request));
     }
 }
