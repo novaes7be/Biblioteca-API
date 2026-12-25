@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:test
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+jwt:
+  secret: c2VncmVkby1hcGVuYXMtcGFyYS10ZXN0ZXMtbmFvLXVzYXItZW0tcHJvZHVjYW8=
+  expiration: 60000

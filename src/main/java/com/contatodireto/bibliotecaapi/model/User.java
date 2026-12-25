@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
+@jakarta.persistence.Table(name = "users")
 @NoArgsConstructor
 @Setter
 @Getter
